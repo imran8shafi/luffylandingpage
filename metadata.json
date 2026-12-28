@@ -1,0 +1,6 @@
+{
+  "name": "Jack of All Landing Page",
+  "description": "Editable landing page for Jack of All — turn motivation into practice with guided daily quests for your mind, body, and independence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
