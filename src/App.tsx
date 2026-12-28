@@ -58,7 +58,16 @@ function PathIcon({ name, size }: { name: PathIconKey; size: number }) {
 }
 
 export default function App() {
-  const [content, setContent] = useState<LandingContent>(() => loadSavedContent());
+  const [editorEnabled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('edit') === '1';
+  });
+  const [content, setContent] = useState<LandingContent>(() =>
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('edit') === '1'
+      ? loadSavedContent()
+      : DEFAULT_LANDING_CONTENT
+  );
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -74,10 +83,12 @@ export default function App() {
   const checkoutReady = isCheckoutReady(content.offer);
 
   useEffect(() => {
-    saveContent(content);
+    if (editorEnabled) {
+      saveContent(content);
+    }
     document.documentElement.style.setProperty('--lime', content.accentColor);
     document.documentElement.style.setProperty('--primary', content.accentColor);
-  }, [content]);
+  }, [content, editorEnabled]);
 
   useEffect(() => {
     setHeroImgFailed(false);
@@ -104,6 +115,7 @@ export default function App() {
   };
 
   const openEditorAt = (tab: EditorTab) => {
+    if (!editorEnabled) return;
     setEditorTab(tab);
     setEditorOpen(true);
   };
@@ -172,9 +184,11 @@ export default function App() {
         <div className="hero-stage">
           <EmberParticles />
           <section className="hero wrap edit-region">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('hero')}>
-              <Pencil size={12} /> Edit hero
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('hero')}>
+                <Pencil size={12} /> Edit hero
+              </button>
+            )}
             <div className="hero-copy">
               <div className="eyebrow">
                 <span className="live-dot" /> {content.hero.eyebrow}
@@ -251,9 +265,11 @@ export default function App() {
         {/* Manifesto strip */}
         {content.visibility.manifesto && (
           <div className="manifesto-strip edit-region">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('style')}>
-              <Pencil size={12} /> Edit strip
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('style')}>
+                <Pencil size={12} /> Edit strip
+              </button>
+            )}
             <ScrollVelocity items={content.manifestoWords} baseSpeed={42} />
           </div>
         )}
@@ -261,9 +277,11 @@ export default function App() {
         {/* Gear Ladder Progression */}
         {content.visibility.gears && tiers.length > 0 && (
           <section className="wrap section gear-section edit-region" id="gears">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('gears')}>
-              <Pencil size={12} /> Edit gears
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('gears')}>
+                <Pencil size={12} /> Edit gears
+              </button>
+            )}
             <div className="section-heading">
               <div>
                 <p className="eyebrow">{content.gearSection.eyebrow}</p>
@@ -325,9 +343,11 @@ export default function App() {
         {/* 4 XP Pillars */}
         {content.visibility.paths && paths.length > 0 && (
           <section className="wrap section edit-region" id="the-app">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('paths')}>
-              <Pencil size={12} /> Edit pillars
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('paths')}>
+                <Pencil size={12} /> Edit pillars
+              </button>
+            )}
             <div className="section-heading">
               <div>
                 <p className="eyebrow">{content.pathsSection.eyebrow}</p>
@@ -392,9 +412,11 @@ export default function App() {
         {/* 3 Steps */}
         {content.visibility.howItWorks && (
           <section className="how-section section edit-region" id="how-it-works">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('steps')}>
-              <Pencil size={12} /> Edit steps
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('steps')}>
+                <Pencil size={12} /> Edit steps
+              </button>
+            )}
             <div className="wrap">
               <div className="section-heading">
                 <div>
@@ -430,9 +452,11 @@ export default function App() {
         {/* Founding Lifetime Access Offer */}
         {content.visibility.access && (
           <section className="access-section wrap section edit-region" id="access">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('offer')}>
-              <Pencil size={12} /> Edit offer
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('offer')}>
+                <Pencil size={12} /> Edit offer
+              </button>
+            )}
             <div className="access-copy">
               <p className="eyebrow">{content.accessSection.eyebrow}</p>
               <h2>
@@ -502,9 +526,11 @@ export default function App() {
         {/* FAQ */}
         {content.visibility.faq && (
           <section className="faq-section wrap section edit-region">
-            <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('faq')}>
-              <Pencil size={12} /> Edit FAQ
-            </button>
+            {editorEnabled && (
+              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('faq')}>
+                <Pencil size={12} /> Edit FAQ
+              </button>
+            )}
             <div>
               <p className="eyebrow">{content.faqSection.eyebrow}</p>
               <h2>
@@ -546,9 +572,11 @@ export default function App() {
         {content.visibility.closing && (
           <AnimatedContent>
             <section className="closing wrap edit-region">
-              <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('faq')}>
-                <Pencil size={12} /> Edit closing
-              </button>
+              {editorEnabled && (
+                <button type="button" className="edit-jump-btn" onClick={() => openEditorAt('faq')}>
+                  <Pencil size={12} /> Edit closing
+                </button>
+              )}
               <span>{content.closing.eyebrow}</span>
               <button type="button" onClick={openCheckout}>
                 {content.closing.headlineLead}{' '}
@@ -682,8 +710,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Subtle floating Edit Page toggle */}
-      {!editorOpen && (
+      {/* Floating Edit Page toggle & drawer (hidden from visitors; enable via ?edit=1) */}
+      {editorEnabled && !editorOpen && (
         <button
           type="button"
           className="edit-chip"
@@ -694,17 +722,18 @@ export default function App() {
         </button>
       )}
 
-      {/* Live Slide-Over Editor */}
-      <EditorDrawer
-        open={editorOpen}
-        tab={editorTab}
-        onTabChange={setEditorTab}
-        content={content}
-        onChange={setContent}
-        onClose={() => setEditorOpen(false)}
-        onReset={handleReset}
-        onNotify={(msg) => setToast(msg)}
-      />
+      {editorEnabled && (
+        <EditorDrawer
+          open={editorOpen}
+          tab={editorTab}
+          onTabChange={setEditorTab}
+          content={content}
+          onChange={setContent}
+          onClose={() => setEditorOpen(false)}
+          onReset={handleReset}
+          onNotify={(msg) => setToast(msg)}
+        />
+      )}
 
       {toast && (
         <div className="editor-toast" role="status" aria-live="polite">
