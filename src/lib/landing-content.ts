@@ -168,7 +168,7 @@ export interface LandingContent {
 export const HERO_ARTWORK_GEAR = '/src/assets/images/gear_hero_crimson_gold_1798466482780.jpg';
 export const HERO_ARTWORK_MARBLE = '/marble-bust-hero.png';
 
-export const STORAGE_KEY = 'luffy-larper-landing-editor-v7';
+export const STORAGE_KEY = 'luffy-larper-landing-editor-v8';
 
 export const ACCENT_PRESETS = [
   { name: 'Straw Gold', value: '#F5C542' },
@@ -189,11 +189,10 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
     headlineLine1: 'Train in real life.',
     headlineLine2Prefix: 'Unlock every',
     headlineAccent: 'Gear.',
-    descriptionLine1:
-      'One app that turns your Mind, Body, Financial Freedom, and Soul into real XP.',
+    descriptionLine1: 'Level up your mind, body, and bank account.',
     descriptionLine2: '',
     supportCopy:
-      'Complete daily quests, stack consistency streaks, and climb through five progression tiers. Pay $12.99 once for lifetime access—no subscription.',
+      'Quick tap-first quests—no essays. Earn real XP, fill your Momentum Calendar, and unlock five Gears for $12.99 once.',
     limitedOffer: 'PAY ONCE · LIFETIME ACCESS',
     primaryCtaPrefix: 'Get lifetime access',
     secondaryCta: '',

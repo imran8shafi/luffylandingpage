@@ -27,6 +27,8 @@ import {
   type PathIconKey,
 } from './lib/landing-content';
 import { EditorDrawer, type EditorTab } from './components/EditorDrawer';
+import { LuffyLarperApp } from './app/LuffyLarperApp';
+import { GEAR_TIERS, LOGO_CREST_SRC } from './app/gear-engine';
 import {
   AnimatedContent,
   BlurText,
@@ -58,6 +60,13 @@ function PathIcon({ name, size }: { name: PathIconKey; size: number }) {
 }
 
 export default function App() {
+  const [viewMode, setViewMode] = useState<'landing' | 'app'>(() => {
+    if (typeof window === 'undefined') return 'landing';
+    return window.location.hash === '#app' ||
+      new URLSearchParams(window.location.search).get('view') === 'app'
+      ? 'app'
+      : 'landing';
+  });
   const [editorEnabled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('edit') === '1';
@@ -109,6 +118,28 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    const onHash = () => {
+      setViewMode(window.location.hash === '#app' ? 'app' : 'landing');
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const openApp = () => {
+    window.location.hash = 'app';
+    setViewMode('app');
+    window.scrollTo({ top: 0 });
+  };
+
+  const backToLanding = () => {
+    if (window.location.hash === '#app') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setViewMode('landing');
+    window.scrollTo({ top: 0 });
+  };
+
   const openCheckout = () => {
     setCheckoutError('');
     setCheckoutOpen(true);
@@ -148,6 +179,10 @@ export default function App() {
     }
   }
 
+  if (viewMode === 'app') {
+    return <LuffyLarperApp onBackToLanding={backToLanding} />;
+  }
+
   return (
     <div
       className={`landing-shell ${editorOpen ? 'editor-open edit-mode-on' : ''}`}
@@ -159,9 +194,12 @@ export default function App() {
 
       <header className="site-header wrap">
         <a className="brand" href="#" aria-label="Luffy Larper home">
-          <span className="brand-symbol">
-            L<span>✳</span>
-          </span>
+          <img
+            src={LOGO_CREST_SRC}
+            alt="Luffy Larper logo"
+            className="h-10 w-10 rounded-lg border border-[#2b3a55] object-cover"
+            referrerPolicy="no-referrer"
+          />
           <span>
             {content.brandTop}
             <br />
@@ -226,6 +264,14 @@ export default function App() {
                 <span>{content.hero.noteLeft}</span>
                 <i />
                 <span>{content.hero.noteRight}</span>
+                <i />
+                <button
+                  type="button"
+                  onClick={openApp}
+                  className="bg-transparent border-0 p-0 text-xs font-semibold text-[#f5c542] underline underline-offset-4 hover:text-[#ffe082]"
+                >
+                  Try the app
+                </button>
               </div>
             </div>
 
@@ -311,6 +357,16 @@ export default function App() {
                       <span className="gear-code tabular-nums">{tier.code}</span>
                       <span className="gear-xp tabular-nums">{tier.xp}</span>
                     </div>
+                    {GEAR_TIERS[idx]?.rankBadge && (
+                      <div className="gear-rank-emblem">
+                        <img
+                          src={GEAR_TIERS[idx].rankBadge}
+                          alt={`${tier.name} rank emblem`}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
                     <h3 className={isPeak ? 'lime' : ''}>{tier.name}</h3>
                     <div className="gear-bar-track" aria-hidden="true">
                       <div
@@ -595,6 +651,13 @@ export default function App() {
         </a>
         <span>{content.footer.tagline}</span>
         <span>
+          <button
+            type="button"
+            onClick={openApp}
+            className="bg-transparent border-0 p-0 text-xs font-semibold text-[#f5c542] hover:text-[#ffe082] mr-4"
+          >
+            Open app
+          </button>
           © {new Date().getFullYear()} {content.footer.copyright}
         </span>
       </footer>
