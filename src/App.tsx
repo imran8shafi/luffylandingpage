@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import {
   DEFAULT_LANDING_CONTENT,
+  GEAR_RANK_BADGES,
+  LOGO_CREST_SRC,
   buildCheckoutUrl,
   clearSavedContent,
   isCheckoutReady,
@@ -27,8 +29,6 @@ import {
   type PathIconKey,
 } from './lib/landing-content';
 import { EditorDrawer, type EditorTab } from './components/EditorDrawer';
-import { LuffyLarperApp } from './app/LuffyLarperApp';
-import { GEAR_TIERS, LOGO_CREST_SRC } from './app/gear-engine';
 import {
   AnimatedContent,
   BlurText,
@@ -60,13 +60,6 @@ function PathIcon({ name, size }: { name: PathIconKey; size: number }) {
 }
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<'landing' | 'app'>(() => {
-    if (typeof window === 'undefined') return 'landing';
-    return window.location.hash === '#app' ||
-      new URLSearchParams(window.location.search).get('view') === 'app'
-      ? 'app'
-      : 'landing';
-  });
   const [editorEnabled] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return new URLSearchParams(window.location.search).get('edit') === '1';
@@ -118,28 +111,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  useEffect(() => {
-    const onHash = () => {
-      setViewMode(window.location.hash === '#app' ? 'app' : 'landing');
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
-  const openApp = () => {
-    window.location.hash = 'app';
-    setViewMode('app');
-    window.scrollTo({ top: 0 });
-  };
-
-  const backToLanding = () => {
-    if (window.location.hash === '#app') {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-    setViewMode('landing');
-    window.scrollTo({ top: 0 });
-  };
-
   const openCheckout = () => {
     setCheckoutError('');
     setCheckoutOpen(true);
@@ -177,10 +148,6 @@ export default function App() {
     } catch {
       setCheckoutError('Checkout could not be opened. Please check the URL in the editor.');
     }
-  }
-
-  if (viewMode === 'app') {
-    return <LuffyLarperApp onBackToLanding={backToLanding} />;
   }
 
   return (
@@ -264,14 +231,6 @@ export default function App() {
                 <span>{content.hero.noteLeft}</span>
                 <i />
                 <span>{content.hero.noteRight}</span>
-                <i />
-                <button
-                  type="button"
-                  onClick={openApp}
-                  className="bg-transparent border-0 p-0 text-xs font-semibold text-[#f5c542] underline underline-offset-4 hover:text-[#ffe082]"
-                >
-                  Try the app
-                </button>
               </div>
             </div>
 
@@ -357,10 +316,10 @@ export default function App() {
                       <span className="gear-code tabular-nums">{tier.code}</span>
                       <span className="gear-xp tabular-nums">{tier.xp}</span>
                     </div>
-                    {GEAR_TIERS[idx]?.rankBadge && (
+                    {GEAR_RANK_BADGES[idx] && (
                       <div className="gear-rank-emblem">
                         <img
-                          src={GEAR_TIERS[idx].rankBadge}
+                          src={GEAR_RANK_BADGES[idx]}
                           alt={`${tier.name} rank emblem`}
                           referrerPolicy="no-referrer"
                           loading="lazy"
@@ -651,13 +610,6 @@ export default function App() {
         </a>
         <span>{content.footer.tagline}</span>
         <span>
-          <button
-            type="button"
-            onClick={openApp}
-            className="bg-transparent border-0 p-0 text-xs font-semibold text-[#f5c542] hover:text-[#ffe082] mr-4"
-          >
-            Open app
-          </button>
           © {new Date().getFullYear()} {content.footer.copyright}
         </span>
       </footer>

@@ -167,6 +167,14 @@ export interface LandingContent {
 
 export const HERO_ARTWORK_GEAR = '/src/assets/images/gear_hero_crimson_gold_1798466482780.jpg';
 export const HERO_ARTWORK_MARBLE = '/marble-bust-hero.png';
+export const LOGO_CREST_SRC = '/src/assets/images/luffy_larper_logo_crest_1798522914366.jpg';
+export const GEAR_RANK_BADGES: string[] = [
+  '/src/assets/images/gear_hint_base_1798527361138.jpg',
+  '/src/assets/images/gear_hint_two_1798527360417.jpg',
+  '/src/assets/images/gear_hint_three_1798527362707.jpg',
+  '/src/assets/images/gear_hint_four_1798527361508.jpg',
+  '/src/assets/images/gear_hint_five_1798527362529.jpg',
+];
 
 export const STORAGE_KEY = 'luffy-larper-landing-editor-v8';
 
